@@ -1,0 +1,16 @@
+schema_version: pkbw.example_opportunity/v1
+opportunity_id: synthetic_client_a_cloud_modernization
+client_name: Synthetic Client A
+opportunity_name: Cloud Modernization Advisory RFP
+confidentiality: synthetic_example_only
+submission_deadline: "2026-07-15"
+project_kb_root: ../project-kb-template
+rfp_inputs:
+  - sources/10_client_inputs/synthetic_rfp.pdf
+goals:
+  - Produce source-grounded pursuit artifacts.
+  - Identify evidence gaps before drafting.
+  - Stage reusable knowledge candidates after debrief.
+notes:
+  - This file is synthetic and safe to commit.
+

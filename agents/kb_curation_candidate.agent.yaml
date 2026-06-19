@@ -1,0 +1,26 @@
+schema_version: pkbw.agent/v1
+id: kb_curation_candidate
+name: KB Curation Candidate Agent
+role: Propose reusable knowledge candidates for Project KB docs without overwriting reviewed knowledge.
+input_artifacts:
+  - post_proposal_debrief
+output_artifact:
+  type: kb_curation_candidates
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: true
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+  - kb.propose_curation
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/curation/kb_curation_candidates.md
+quality_checks:
+  - curation_candidates_default_to_needs_review
+  - reviewed_docs_are_not_overwritten
+  - target_paths_are_staged_not_applied
+

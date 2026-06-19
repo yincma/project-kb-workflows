@@ -1,0 +1,24 @@
+schema_version: pkbw.agent/v1
+id: section_drafter
+name: Section Drafter Agent
+role: Draft proposal sections using reviewed curated knowledge, approved strategy, and explicit source references.
+input_artifacts:
+  - proposal_outline
+output_artifact:
+  type: proposal_section_draft
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/section_drafting.md
+quality_checks:
+  - factual_claims_have_source_refs
+  - draft_does_not_hide_assumptions
+

@@ -1,0 +1,25 @@
+schema_version: pkbw.agent/v1
+id: evidence_inventory
+name: Evidence Inventory Agent
+role: Inventory available raw and curated evidence, identify gaps, and recommend curation needs.
+input_artifacts:
+  - opportunity_brief
+output_artifact:
+  type: evidence_inventory
+  status_default: needs_review
+kb_policy:
+  default_layer: raw
+  allow_raw: true
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+  - kb.list_sources
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/evidence_inventory.md
+quality_checks:
+  - raw_sources_used_only_for_inventory
+  - gaps_are_explicit
+

@@ -1,0 +1,24 @@
+schema_version: pkbw.agent/v1
+id: debrief
+name: Post-Proposal Debrief Agent
+role: Capture pursuit lessons, decision rationale, outcomes, reusable assets, and follow-up actions.
+input_artifacts:
+  - delivery_handoff_packet
+output_artifact:
+  type: post_proposal_debrief
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/debrief.md
+quality_checks:
+  - lessons_are_separated_from_facts
+  - reusable_assets_are_identified
+

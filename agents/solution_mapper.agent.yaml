@@ -1,0 +1,25 @@
+schema_version: pkbw.agent/v1
+id: solution_mapper
+name: Solution Mapper Agent
+role: Map client requirements and win themes to solution components, delivery capabilities, and evidence.
+input_artifacts:
+  - requirement_matrix
+  - win_strategy
+output_artifact:
+  type: solution_mapping
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/solution_mapping.md
+quality_checks:
+  - solution_claims_have_evidence
+  - delivery_commitments_are_flagged_for_review
+

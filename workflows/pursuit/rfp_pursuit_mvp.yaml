@@ -1,0 +1,199 @@
+schema_version: pkbw.workflow/v1
+id: pursuit.rfp.mvp
+name: MVP RFP Pursuit Workflow
+description: Minimal source-grounded pursuit workflow from intake through first section draft.
+
+inputs:
+  opportunity_file:
+    type: file
+    required: true
+  project_kb_root:
+    type: path
+    required: true
+  output_language:
+    type: string
+    required: false
+    default: English
+
+runtime:
+  kb:
+    mode: auto
+    default_layer: curated
+    raw_allowed_steps:
+      - opportunity_intake
+      - evidence_inventory
+  artifact_store:
+    path: .pkbw/runs
+
+steps:
+  - id: opportunity_intake
+    agent: agents/opportunity_intake.agent.yaml
+    outputs:
+      - artifact_type: opportunity_brief
+        required: true
+    kb_policy:
+      layer: raw
+      allow_raw: true
+      require_source_refs: true
+    review_gate:
+      id: opportunity_intake_review
+      gate_type: advisory
+      required_roles:
+        - pursuit_lead
+
+  - id: evidence_inventory
+    agent: agents/evidence_inventory.agent.yaml
+    depends_on:
+      - opportunity_intake
+    inputs:
+      - artifact: opportunity_brief
+    outputs:
+      - artifact_type: evidence_inventory
+        required: true
+    kb_policy:
+      layer: raw
+      allow_raw: true
+      require_source_refs: true
+    review_gate:
+      id: evidence_inventory_review
+      gate_type: advisory
+      required_roles:
+        - pursuit_lead
+
+  - id: rfp_analysis
+    agent: agents/rfp_analyst.agent.yaml
+    depends_on:
+      - evidence_inventory
+    inputs:
+      - artifact: evidence_inventory
+    outputs:
+      - artifact_type: rfp_analysis
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: rfp_analysis_review
+      gate_type: blocking
+      required_roles:
+        - proposal_manager
+        - solution_lead
+
+  - id: requirement_matrix
+    agent: agents/requirement_matrix.agent.yaml
+    depends_on:
+      - rfp_analysis
+    outputs:
+      - artifact_type: requirement_matrix
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: requirement_matrix_review
+      gate_type: blocking
+      required_roles:
+        - proposal_manager
+
+  - id: compliance_matrix
+    agent: agents/compliance_matrix.agent.yaml
+    depends_on:
+      - requirement_matrix
+    outputs:
+      - artifact_type: compliance_matrix
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: compliance_matrix_review
+      gate_type: blocking
+      required_roles:
+        - compliance_reviewer
+
+  - id: bid_no_bid
+    agent: agents/bid_no_bid.agent.yaml
+    depends_on:
+      - rfp_analysis
+      - compliance_matrix
+    outputs:
+      - artifact_type: bid_no_bid_memo
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: bid_no_bid_review
+      gate_type: blocking
+      required_roles:
+        - pursuit_sponsor
+
+  - id: win_strategy
+    agent: agents/win_strategy.agent.yaml
+    depends_on:
+      - bid_no_bid
+    outputs:
+      - artifact_type: win_strategy
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: win_strategy_review
+      gate_type: blocking
+      required_roles:
+        - pursuit_lead
+        - solution_lead
+
+  - id: solution_mapping
+    agent: agents/solution_mapper.agent.yaml
+    depends_on:
+      - requirement_matrix
+      - win_strategy
+    outputs:
+      - artifact_type: solution_mapping
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+
+  - id: proposal_outline
+    agent: agents/proposal_outline.agent.yaml
+    depends_on:
+      - solution_mapping
+    outputs:
+      - artifact_type: proposal_outline
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: proposal_outline_review
+      gate_type: blocking
+      required_roles:
+        - proposal_manager
+
+  - id: first_section_draft
+    agent: agents/section_drafter.agent.yaml
+    depends_on:
+      - proposal_outline
+    outputs:
+      - artifact_type: proposal_section_draft
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: first_section_review
+      gate_type: advisory
+      required_roles:
+        - proposal_manager
+

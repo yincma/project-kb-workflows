@@ -1,0 +1,13 @@
+schema_version: pkbw.review_gate/v1
+id: example_review_gate
+name: Example Review Gate
+gate_type: blocking
+required_roles:
+  - proposal_manager
+artifacts:
+  - example_artifact_001
+decision: pending
+reviewer_notes: []
+created_at: "2026-06-19T00:00:00Z"
+decided_at:
+

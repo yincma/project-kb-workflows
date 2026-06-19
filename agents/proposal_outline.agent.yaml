@@ -1,0 +1,24 @@
+schema_version: pkbw.agent/v1
+id: proposal_outline
+name: Proposal Outline Agent
+role: Create a proposal structure aligned to instructions, evaluation criteria, win strategy, and compliance needs.
+input_artifacts:
+  - solution_mapping
+output_artifact:
+  type: proposal_outline
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/proposal_outline.md
+quality_checks:
+  - outline_maps_to_requirements
+  - required_sections_are_not_missing
+

@@ -1,0 +1,24 @@
+schema_version: pkbw.agent/v1
+id: win_strategy
+name: Win Strategy Agent
+role: Define win themes, differentiators, proof points, risk responses, and competitor assumptions.
+input_artifacts:
+  - bid_no_bid_memo
+output_artifact:
+  type: win_strategy
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/win_strategy.md
+quality_checks:
+  - proof_points_have_source_refs
+  - competitor_claims_are_assumptions_unless_sourced
+

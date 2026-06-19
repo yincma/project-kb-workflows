@@ -1,0 +1,23 @@
+schema_version: pkbw.agent/v1
+id: opportunity_intake
+name: Opportunity Intake Agent
+role: Capture pursuit context, client, deadlines, scope signals, and initial evidence needs.
+input_artifacts: []
+output_artifact:
+  type: opportunity_brief
+  status_default: needs_review
+kb_policy:
+  default_layer: raw
+  allow_raw: true
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.search
+  - kb.read
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/opportunity_intake.md
+quality_checks:
+  - no_factual_claims_without_source_refs
+  - unsupported_claims_are_separated
+

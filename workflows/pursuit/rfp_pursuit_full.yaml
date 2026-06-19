@@ -1,0 +1,258 @@
+schema_version: pkbw.workflow/v1
+id: pursuit.rfp.full
+name: Full RFP Pursuit Workflow
+description: End-to-end proposal pursuit workflow from intake to debrief and curation candidates.
+
+inputs:
+  opportunity_file:
+    type: file
+    required: true
+  project_kb_root:
+    type: path
+    required: true
+  output_language:
+    type: string
+    required: false
+    default: English
+
+runtime:
+  kb:
+    mode: auto
+    default_layer: curated
+    raw_allowed_steps:
+      - opportunity_intake
+      - evidence_inventory
+      - reusable_knowledge_extraction
+  artifact_store:
+    path: .pkbw/runs
+
+steps:
+  - id: opportunity_intake
+    agent: agents/opportunity_intake.agent.yaml
+    outputs:
+      - artifact_type: opportunity_brief
+        required: true
+    kb_policy:
+      layer: raw
+      allow_raw: true
+      require_source_refs: true
+
+  - id: evidence_inventory
+    agent: agents/evidence_inventory.agent.yaml
+    depends_on:
+      - opportunity_intake
+    outputs:
+      - artifact_type: evidence_inventory
+        required: true
+    kb_policy:
+      layer: raw
+      allow_raw: true
+      require_source_refs: true
+
+  - id: rfp_analysis
+    agent: agents/rfp_analyst.agent.yaml
+    depends_on:
+      - evidence_inventory
+    outputs:
+      - artifact_type: rfp_analysis
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: rfp_analysis_review
+      gate_type: blocking
+      required_roles:
+        - proposal_manager
+        - solution_lead
+
+  - id: requirement_matrix
+    agent: agents/requirement_matrix.agent.yaml
+    depends_on:
+      - rfp_analysis
+    outputs:
+      - artifact_type: requirement_matrix
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: requirement_matrix_review
+      gate_type: blocking
+      required_roles:
+        - proposal_manager
+
+  - id: compliance_matrix
+    agent: agents/compliance_matrix.agent.yaml
+    depends_on:
+      - requirement_matrix
+    outputs:
+      - artifact_type: compliance_matrix
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: compliance_matrix_review
+      gate_type: blocking
+      required_roles:
+        - compliance_reviewer
+
+  - id: bid_no_bid
+    agent: agents/bid_no_bid.agent.yaml
+    depends_on:
+      - rfp_analysis
+      - compliance_matrix
+    outputs:
+      - artifact_type: bid_no_bid_memo
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: bid_no_bid_review
+      gate_type: blocking
+      required_roles:
+        - pursuit_sponsor
+
+  - id: win_strategy
+    agent: agents/win_strategy.agent.yaml
+    depends_on:
+      - bid_no_bid
+    outputs:
+      - artifact_type: win_strategy
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: win_strategy_review
+      gate_type: blocking
+      required_roles:
+        - pursuit_lead
+        - solution_lead
+
+  - id: solution_mapping
+    agent: agents/solution_mapper.agent.yaml
+    depends_on:
+      - requirement_matrix
+      - win_strategy
+    outputs:
+      - artifact_type: solution_mapping
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+
+  - id: proposal_outline
+    agent: agents/proposal_outline.agent.yaml
+    depends_on:
+      - solution_mapping
+    outputs:
+      - artifact_type: proposal_outline
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: proposal_outline_review
+      gate_type: blocking
+      required_roles:
+        - proposal_manager
+
+  - id: section_drafting
+    agent: agents/section_drafter.agent.yaml
+    depends_on:
+      - proposal_outline
+    outputs:
+      - artifact_type: proposal_section_draft
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+
+  - id: review_orchestration
+    agent: agents/reviewer.agent.yaml
+    depends_on:
+      - section_drafting
+    outputs:
+      - artifact_type: review_packet
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: proposal_review
+      gate_type: blocking
+      required_roles:
+        - proposal_manager
+        - solution_lead
+        - compliance_reviewer
+
+  - id: submission_readiness
+    agent: agents/submission_readiness.agent.yaml
+    depends_on:
+      - review_orchestration
+    outputs:
+      - artifact_type: submission_readiness_checklist
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+    review_gate:
+      id: submission_readiness_review
+      gate_type: final_approval
+      required_roles:
+        - pursuit_sponsor
+
+  - id: delivery_handoff
+    agent: agents/delivery_handoff.agent.yaml
+    depends_on:
+      - submission_readiness
+    outputs:
+      - artifact_type: delivery_handoff_packet
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+
+  - id: post_proposal_debrief
+    agent: agents/debrief.agent.yaml
+    depends_on:
+      - delivery_handoff
+    outputs:
+      - artifact_type: post_proposal_debrief
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+
+  - id: reusable_knowledge_extraction
+    agent: agents/kb_curation_candidate.agent.yaml
+    depends_on:
+      - post_proposal_debrief
+    outputs:
+      - artifact_type: kb_curation_candidates
+        required: true
+    kb_policy:
+      layer: raw
+      allow_raw: true
+      require_source_refs: true
+    review_gate:
+      id: curation_export_review
+      gate_type: blocking
+      required_roles:
+        - knowledge_owner
+

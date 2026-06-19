@@ -1,0 +1,23 @@
+schema_version: pkbw.agent/v1
+id: reviewer
+name: Review Orchestration Agent
+role: Package artifacts for human reviewers, summarize issues, and track required decisions.
+input_artifacts:
+  - proposal_section_draft
+output_artifact:
+  type: review_packet
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.validate_refs
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/review/review_packet.md
+quality_checks:
+  - review_items_are_actionable
+  - unresolved_gaps_are_visible
+

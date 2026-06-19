@@ -1,0 +1,18 @@
+[project]
+name = "project-kb-workflows"
+version = "0.1.0"
+description = "Workflow, agent, schema, and orchestration layer for Project KB proposal and consulting pursuits."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0.0",
+  "pyyaml>=6.0.1",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+

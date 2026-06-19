@@ -1,0 +1,30 @@
+schema_version: pkbw.artifact/v1
+artifact_id: example_artifact_001
+artifact_type: example_artifact
+run_id: example_run
+status: needs_review
+
+created_by:
+  type: ai_agent
+  id: example_agent
+  prompt_version: example_prompt@v1
+
+source_refs:
+  - source_path: docs/example.md
+    heading: Example Heading
+    chunk_index: 0
+    page_number:
+    slide_number:
+    sheet_name:
+    cell_range:
+
+assumptions: []
+evidence_gaps: []
+
+content: {}
+
+review:
+  required: true
+  gate_id: example_review_gate
+  decision: pending
+

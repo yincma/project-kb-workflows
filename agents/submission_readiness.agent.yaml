@@ -1,0 +1,23 @@
+schema_version: pkbw.agent/v1
+id: submission_readiness
+name: Submission Readiness Agent
+role: Check final submission package completeness, blockers, approvals, and residual risks.
+input_artifacts:
+  - review_packet
+output_artifact:
+  type: submission_readiness_checklist
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.validate_refs
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/submission_readiness.md
+quality_checks:
+  - blockers_are_explicit
+  - approval_status_is_not_invented
+
