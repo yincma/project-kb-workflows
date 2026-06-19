@@ -74,12 +74,11 @@ class ReviewGateRef(StrictModel):
     gate_type: Literal["advisory", "blocking", "final_approval"] = "advisory"
     required_roles: list[str] = Field(default_factory=list)
 
-    @field_validator("required_roles")
-    @classmethod
-    def roles_required_for_blocking(cls, value: list[str]) -> list[str]:
-        if not value:
-            raise ValueError("review gates require at least one role")
-        return value
+    @model_validator(mode="after")
+    def require_roles_for_blocking_gates(self) -> "ReviewGateRef":
+        if self.gate_type in {"blocking", "final_approval"} and not self.required_roles:
+            raise ValueError("blocking and final_approval review gates require roles")
+        return self
 
 
 class WorkflowStep(StrictModel):
@@ -262,6 +261,12 @@ class ReviewGate(StrictModel):
     reviewer_notes: list[str] = Field(default_factory=list)
     created_at: str
     decided_at: str | None = None
+
+    @model_validator(mode="after")
+    def require_roles_for_blocking_gates(self) -> "ReviewGate":
+        if self.gate_type in {"blocking", "final_approval"} and not self.required_roles:
+            raise ValueError("blocking and final_approval review gates require roles")
+        return self
 
 
 class TaskPacket(StrictModel):

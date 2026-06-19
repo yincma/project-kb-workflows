@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from project_kb_workflows.io import dump_yaml, load_yaml_file
+from project_kb_workflows.models import ReviewGate, ReviewGateRef
 from project_kb_workflows.validation import (
     validate_agent,
     validate_artifact,
@@ -56,3 +59,43 @@ def test_ai_approved_artifact_fails(tmp_path: Path, repo_root):
     assert not report.ok
     assert "AI-generated artifacts cannot be approved" in "\n".join(report.errors)
 
+
+def test_advisory_review_gate_allows_empty_roles():
+    ref = ReviewGateRef(
+        id="advisory_review",
+        gate_type="advisory",
+        required_roles=[],
+    )
+    gate = ReviewGate(
+        schema_version="pkbw.review_gate/v1",
+        id="advisory_review",
+        name="Advisory Review",
+        gate_type="advisory",
+        required_roles=[],
+        artifacts=[],
+        created_at="2026-06-19T00:00:00Z",
+    )
+
+    assert ref.required_roles == []
+    assert gate.required_roles == []
+
+
+@pytest.mark.parametrize("gate_type", ["blocking", "final_approval"])
+def test_blocking_review_gates_require_roles(gate_type):
+    with pytest.raises(ValueError, match="require roles"):
+        ReviewGateRef(
+            id="blocking_review",
+            gate_type=gate_type,
+            required_roles=[],
+        )
+
+    with pytest.raises(ValueError, match="require roles"):
+        ReviewGate(
+            schema_version="pkbw.review_gate/v1",
+            id="blocking_review",
+            name="Blocking Review",
+            gate_type=gate_type,
+            required_roles=[],
+            artifacts=[],
+            created_at="2026-06-19T00:00:00Z",
+        )
