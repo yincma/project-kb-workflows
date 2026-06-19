@@ -19,3 +19,9 @@ Map requirements and win themes to solution components, delivery capabilities, a
 - risk
 - assumption or gap
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Every solution capability and delivery claim must include `source_refs`.
+- Put inferred fit, staffing, or implementation approach under `assumptions`.
+- Put unsupported capability claims under `evidence_gaps`.

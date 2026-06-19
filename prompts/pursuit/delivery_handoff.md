@@ -19,3 +19,9 @@ Convert proposal commitments and assumptions into a delivery handoff packet.
 - evidence refs
 - delivery kickoff questions
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Use `source_refs` for proposal commitments, scope, dates, and dependencies.
+- Put inferred delivery expectations under `assumptions`.
+- Put missing delivery evidence under `evidence_gaps`.

@@ -1,0 +1,193 @@
+{
+  "$defs": {
+    "AgentPromptRefs": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "title": "System",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "task"
+      ],
+      "title": "AgentPromptRefs",
+      "type": "object"
+    },
+    "KBPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "curated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer"
+        },
+        "default_layer": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "curated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default Layer"
+        },
+        "allow_raw": {
+          "default": false,
+          "title": "Allow Raw",
+          "type": "boolean"
+        },
+        "require_source_refs": {
+          "default": true,
+          "title": "Require Source Refs",
+          "type": "boolean"
+        },
+        "unsupported_claim_policy": {
+          "default": "assumptions_or_evidence_gaps",
+          "title": "Unsupported Claim Policy",
+          "type": "string"
+        }
+      },
+      "title": "KBPolicy",
+      "type": "object"
+    },
+    "ReviewGateRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "gate_type": {
+          "default": "advisory",
+          "enum": [
+            "advisory",
+            "blocking",
+            "final_approval"
+          ],
+          "title": "Gate Type",
+          "type": "string"
+        },
+        "required_roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ReviewGateRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pkbw.task_packet/v1",
+      "default": "pkbw.task_packet/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "workflow_id": {
+      "title": "Workflow Id",
+      "type": "string"
+    },
+    "step_id": {
+      "title": "Step Id",
+      "type": "string"
+    },
+    "agent_id": {
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "agent_path": {
+      "title": "Agent Path",
+      "type": "string"
+    },
+    "prompt_paths": {
+      "$ref": "#/$defs/AgentPromptRefs"
+    },
+    "input_artifacts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Input Artifacts",
+      "type": "array"
+    },
+    "output_artifact_types": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Output Artifact Types",
+      "type": "array"
+    },
+    "kb_policy": {
+      "$ref": "#/$defs/KBPolicy"
+    },
+    "review_gate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReviewGateRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "required_contracts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Contracts",
+      "type": "array"
+    },
+    "task_markdown_path": {
+      "title": "Task Markdown Path",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "workflow_id",
+    "step_id",
+    "agent_id",
+    "agent_path",
+    "prompt_paths",
+    "output_artifact_types",
+    "kb_policy",
+    "required_contracts",
+    "task_markdown_path"
+  ],
+  "title": "TaskPacket",
+  "type": "object"
+}

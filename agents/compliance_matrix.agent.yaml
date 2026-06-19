@@ -8,8 +8,8 @@ output_artifact:
   type: compliance_matrix
   status_default: needs_review
 kb_policy:
-  default_layer: curated
-  allow_raw: false
+  default_layer: raw
+  allow_raw: true
   require_source_refs: true
   unsupported_claim_policy: assumptions_or_evidence_gaps
 tools:
@@ -21,4 +21,3 @@ prompt:
 quality_checks:
   - compliance_claims_are_sourced
   - non_compliant_items_are_flagged
-

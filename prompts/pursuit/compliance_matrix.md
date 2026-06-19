@@ -19,3 +19,9 @@ Map each requirement to compliance status and response evidence.
 - follow-up action
 - source refs
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Every compliance claim must include `source_refs`.
+- Put tentative compliance interpretation under `assumptions`.
+- Put unproven or missing compliance evidence under `evidence_gaps`.

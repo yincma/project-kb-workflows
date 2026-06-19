@@ -19,3 +19,9 @@ Capture post-proposal lessons, outcomes, reusable assets, and knowledge gaps.
 - curation recommendations
 - source refs
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Use `source_refs` for pursuit outcomes, decisions, and documented lessons.
+- Put retrospective interpretation under `assumptions`.
+- Put missing outcome evidence under `evidence_gaps`.

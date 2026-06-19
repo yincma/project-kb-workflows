@@ -1,0 +1,7 @@
+schema_version: pkbw.mock_evals/v1
+cases:
+  - id: prompts_have_source_contract
+    description: Prompts include source_refs, assumptions, and evidence_gaps.
+  - id: mvp_workflow_generates_task_packets
+    description: MVP workflow can be validated and prepared without LLM calls.
+

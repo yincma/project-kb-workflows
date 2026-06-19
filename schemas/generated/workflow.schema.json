@@ -1,0 +1,330 @@
+{
+  "$defs": {
+    "ArtifactOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "artifact_type"
+      ],
+      "title": "ArtifactOutput",
+      "type": "object"
+    },
+    "ArtifactStoreConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "default": ".pkbw/runs",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "title": "ArtifactStoreConfig",
+      "type": "object"
+    },
+    "InputSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "default": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "InputSpec",
+      "type": "object"
+    },
+    "KBPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "curated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer"
+        },
+        "default_layer": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "curated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default Layer"
+        },
+        "allow_raw": {
+          "default": false,
+          "title": "Allow Raw",
+          "type": "boolean"
+        },
+        "require_source_refs": {
+          "default": true,
+          "title": "Require Source Refs",
+          "type": "boolean"
+        },
+        "unsupported_claim_policy": {
+          "default": "assumptions_or_evidence_gaps",
+          "title": "Unsupported Claim Policy",
+          "type": "string"
+        }
+      },
+      "title": "KBPolicy",
+      "type": "object"
+    },
+    "ReviewGateRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "gate_type": {
+          "default": "advisory",
+          "enum": [
+            "advisory",
+            "blocking",
+            "final_approval"
+          ],
+          "title": "Gate Type",
+          "type": "string"
+        },
+        "required_roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ReviewGateRef",
+      "type": "object"
+    },
+    "RuntimeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "kb": {
+          "$ref": "#/$defs/RuntimeKBConfig"
+        },
+        "artifact_store": {
+          "$ref": "#/$defs/ArtifactStoreConfig"
+        }
+      },
+      "title": "RuntimeConfig",
+      "type": "object"
+    },
+    "RuntimeKBConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "mcp",
+            "cli",
+            "filesystem"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "default_layer": {
+          "default": "curated",
+          "enum": [
+            "raw",
+            "curated"
+          ],
+          "title": "Default Layer",
+          "type": "string"
+        },
+        "raw_allowed_steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Raw Allowed Steps",
+          "type": "array"
+        }
+      },
+      "title": "RuntimeKBConfig",
+      "type": "object"
+    },
+    "StepInputRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "title": "Artifact",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact"
+      ],
+      "title": "StepInputRef",
+      "type": "object"
+    },
+    "WorkflowStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "agent": {
+          "title": "Agent",
+          "type": "string"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/StepInputRef"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/ArtifactOutput"
+          },
+          "title": "Outputs",
+          "type": "array"
+        },
+        "kb_policy": {
+          "$ref": "#/$defs/KBPolicy"
+        },
+        "review_gate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewGateRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        }
+      },
+      "required": [
+        "id",
+        "agent",
+        "outputs"
+      ],
+      "title": "WorkflowStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pkbw.workflow/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "inputs": {
+      "additionalProperties": {
+        "$ref": "#/$defs/InputSpec"
+      },
+      "title": "Inputs",
+      "type": "object"
+    },
+    "runtime": {
+      "$ref": "#/$defs/RuntimeConfig"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/WorkflowStep"
+      },
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "steps"
+  ],
+  "title": "WorkflowDefinition",
+  "type": "object"
+}

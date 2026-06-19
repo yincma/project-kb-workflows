@@ -20,3 +20,9 @@ Create an opportunity brief from the provided opportunity input and available ev
 - evidence gaps
 - source refs
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Put factual citations in `source_refs`.
+- Put unsupported but useful working beliefs in `assumptions`.
+- Put missing evidence under `evidence_gaps`.

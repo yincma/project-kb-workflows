@@ -1,0 +1,87 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pkbw.review_gate/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "gate_type": {
+      "enum": [
+        "advisory",
+        "blocking",
+        "final_approval"
+      ],
+      "title": "Gate Type",
+      "type": "string"
+    },
+    "required_roles": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Roles",
+      "type": "array"
+    },
+    "artifacts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Artifacts",
+      "type": "array"
+    },
+    "decision": {
+      "default": "pending",
+      "enum": [
+        "pending",
+        "approved",
+        "approved_with_changes",
+        "rejected",
+        "waived"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "reviewer_notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reviewer Notes",
+      "type": "array"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "decided_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decided At"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "gate_type",
+    "required_roles",
+    "artifacts",
+    "created_at"
+  ],
+  "title": "ReviewGate",
+  "type": "object"
+}

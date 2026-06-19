@@ -20,3 +20,9 @@ Convert RFP requirements into normalized requirement rows.
 - assumptions
 - evidence gaps
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Each requirement row must include `source_refs`.
+- Put inferred priority or owner guesses under `assumptions`.
+- Put missing requirement evidence under `evidence_gaps`.

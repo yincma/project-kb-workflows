@@ -19,3 +19,9 @@ Create a win strategy that is grounded in requirements, evidence, and approved p
 - messaging guardrails
 - source refs
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Every proof point must include `source_refs`.
+- Put competitor or evaluator beliefs under `assumptions` unless directly sourced.
+- Put missing proof points under `evidence_gaps`.

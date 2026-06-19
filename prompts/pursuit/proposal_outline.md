@@ -18,3 +18,9 @@ Create a proposal outline aligned to RFP instructions, evaluation criteria, comp
 - owner suggestions
 - review checkpoints
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Map sections to requirements and evidence using `source_refs`.
+- Put inferred reviewer priorities under `assumptions`.
+- Put missing sections, proof points, or owners under `evidence_gaps`.

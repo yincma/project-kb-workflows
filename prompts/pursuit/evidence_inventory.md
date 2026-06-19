@@ -17,3 +17,9 @@ Inventory available evidence relevant to the pursuit. Separate raw evidence, rev
 - recommended next searches
 - source refs
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Use `source_refs` for every factual evidence item.
+- Use `assumptions` only for inferred evidence relevance.
+- Use `evidence_gaps` for unavailable, ambiguous, or unreviewed material.

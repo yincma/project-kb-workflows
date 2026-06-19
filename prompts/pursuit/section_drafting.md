@@ -15,3 +15,9 @@ Draft a proposal section using approved artifacts and reviewed curated knowledge
 - Put unsupported claims under assumptions or evidence gaps.
 - Mark the draft as `needs_review`.
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Use `source_refs` for factual claims.
+- Use `assumptions` for unsupported strategic phrasing.
+- Use `evidence_gaps` for missing proof, missing facts, or unresolved questions.

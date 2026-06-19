@@ -1,12 +1,13 @@
-# Proposed CLI Commands
+# CLI Commands
 
-These commands describe the intended future CLI surface. They are not implemented in this architecture-only scaffold.
+These commands describe the implemented thin CLI surface. `pkbw` validates and packages workflow tasks for Codex/Kiro; it does not call an LLM provider.
 
-## Setup And Diagnostics
+## Setup
+
+Install the package in the local project environment:
 
 ```bash
-pkbw init --project-kb-root ../project-kb-template
-pkbw doctor --project-kb-root ../project-kb-template
+uv sync --dev
 ```
 
 ## Discovery And Validation
@@ -25,28 +26,23 @@ pkbw validate artifact path/to/artifact.yaml
 pkbw run workflows/pursuit/rfp_pursuit_mvp.yaml \
   --opportunity examples/synthetic_rfp_pursuit/opportunity.yaml \
   --project-kb-root ../project-kb-template \
-  --kb-mode auto
+  --dry-run
 
-pkbw resume --run-id run_2026_06_19_client_a
-pkbw step run --run-id run_2026_06_19_client_a --step rfp_analysis
+pkbw run workflows/pursuit/rfp_pursuit_mvp.yaml \
+  --opportunity examples/synthetic_rfp_pursuit/opportunity.yaml \
+  --project-kb-root ../project-kb-template \
+  --prepare
+
+pkbw run workflows/pursuit/rfp_pursuit_mvp.yaml \
+  --opportunity examples/synthetic_rfp_pursuit/opportunity.yaml \
+  --project-kb-root ../project-kb-template \
+  --mock-run
 ```
 
 ## Artifacts And Reviews
 
-```bash
-pkbw artifacts list --run-id run_2026_06_19_client_a
-pkbw artifacts show --run-id run_2026_06_19_client_a --artifact requirement_matrix
-
-pkbw review list --run-id run_2026_06_19_client_a
-pkbw review approve --run-id run_2026_06_19_client_a --gate bid_no_bid_review
-pkbw review reject --run-id run_2026_06_19_client_a --gate proposal_outline_review
-```
+Artifact and review commands are intentionally not implemented in the MVP. Codex/Kiro reads and writes the generated files directly.
 
 ## Export And Curation
 
-```bash
-pkbw export markdown --run-id run_2026_06_19_client_a --artifact proposal_outline
-pkbw curation propose --run-id run_2026_06_19_client_a
-pkbw curation export --run-id run_2026_06_19_client_a --dry-run
-```
-
+Markdown/CSV renders are written during `--mock-run`. Curation export is not implemented in this MVP because Project KB writes must remain explicit and human-gated.

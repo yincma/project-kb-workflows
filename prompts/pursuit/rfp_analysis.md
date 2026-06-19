@@ -23,3 +23,9 @@ Analyze the RFP and extract the pursuit-relevant facts and decision points.
 - evidence gaps
 - source refs
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Use `source_refs` for dates, requirements, instructions, risks, and evaluation criteria.
+- Use `assumptions` for inferred pursuit implications.
+- Use `evidence_gaps` for missing RFP details or contradictory evidence.

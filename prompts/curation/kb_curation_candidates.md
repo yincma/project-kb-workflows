@@ -17,3 +17,9 @@ Propose reusable knowledge candidates for Project KB docs.
 - Mark every candidate as `needs_review`.
 - Put weak or unsupported reusable claims under assumptions or evidence gaps.
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Use `source_refs` for every proposed reusable factual claim.
+- Put reusable but unproven patterns under `assumptions`.
+- Put missing evidence under `evidence_gaps`.

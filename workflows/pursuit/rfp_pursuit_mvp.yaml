@@ -22,6 +22,9 @@ runtime:
     raw_allowed_steps:
       - opportunity_intake
       - evidence_inventory
+      - rfp_analysis
+      - requirement_matrix
+      - compliance_matrix
   artifact_store:
     path: .pkbw/runs
 
@@ -70,8 +73,8 @@ steps:
       - artifact_type: rfp_analysis
         required: true
     kb_policy:
-      layer: curated
-      allow_raw: false
+      layer: raw
+      allow_raw: true
       require_source_refs: true
     review_gate:
       id: rfp_analysis_review
@@ -88,8 +91,8 @@ steps:
       - artifact_type: requirement_matrix
         required: true
     kb_policy:
-      layer: curated
-      allow_raw: false
+      layer: raw
+      allow_raw: true
       require_source_refs: true
     review_gate:
       id: requirement_matrix_review
@@ -105,8 +108,8 @@ steps:
       - artifact_type: compliance_matrix
         required: true
     kb_policy:
-      layer: curated
-      allow_raw: false
+      layer: raw
+      allow_raw: true
       require_source_refs: true
     review_gate:
       id: compliance_matrix_review
@@ -196,4 +199,3 @@ steps:
       gate_type: advisory
       required_roles:
         - proposal_manager
-

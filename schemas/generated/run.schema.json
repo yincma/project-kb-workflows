@@ -1,0 +1,75 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pkbw.run/v1",
+      "default": "pkbw.run/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "workflow_id": {
+      "title": "Workflow Id",
+      "type": "string"
+    },
+    "workflow_path": {
+      "title": "Workflow Path",
+      "type": "string"
+    },
+    "opportunity_path": {
+      "title": "Opportunity Path",
+      "type": "string"
+    },
+    "project_kb_root": {
+      "title": "Project Kb Root",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "prepare",
+        "mock-run"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "task_packets": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Task Packets",
+      "type": "array"
+    },
+    "artifacts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Artifacts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "workflow_id",
+    "workflow_path",
+    "opportunity_path",
+    "project_kb_root",
+    "mode",
+    "steps"
+  ],
+  "title": "WorkflowRun",
+  "type": "object"
+}

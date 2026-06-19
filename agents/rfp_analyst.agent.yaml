@@ -8,8 +8,8 @@ output_artifact:
   type: rfp_analysis
   status_default: needs_review
 kb_policy:
-  default_layer: curated
-  allow_raw: false
+  default_layer: raw
+  allow_raw: true
   require_source_refs: true
   unsupported_claim_policy: assumptions_or_evidence_gaps
 tools:
@@ -22,4 +22,3 @@ quality_checks:
   - no_raw_sources_unless_allowed
   - dates_and_deadlines_are_sourced
   - risks_include_evidence_or_gap
-

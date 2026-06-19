@@ -21,3 +21,9 @@ Prepare a bid / no-bid memo using the reviewed pursuit artifacts.
 - evidence gaps
 - source refs
 
+## Output Contract
+
+- Use `status: needs_review`.
+- Cite all factual rationale using `source_refs`.
+- Put unsupported win probability, competitor, or capacity claims under `assumptions`.
+- Put missing decision evidence under `evidence_gaps`.

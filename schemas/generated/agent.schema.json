@@ -1,0 +1,161 @@
+{
+  "$defs": {
+    "AgentOutputArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "status_default": {
+          "default": "needs_review",
+          "enum": [
+            "draft",
+            "needs_review"
+          ],
+          "title": "Status Default",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "AgentOutputArtifact",
+      "type": "object"
+    },
+    "AgentPromptRefs": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "title": "System",
+          "type": "string"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "task"
+      ],
+      "title": "AgentPromptRefs",
+      "type": "object"
+    },
+    "KBPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "curated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer"
+        },
+        "default_layer": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "curated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default Layer"
+        },
+        "allow_raw": {
+          "default": false,
+          "title": "Allow Raw",
+          "type": "boolean"
+        },
+        "require_source_refs": {
+          "default": true,
+          "title": "Require Source Refs",
+          "type": "boolean"
+        },
+        "unsupported_claim_policy": {
+          "default": "assumptions_or_evidence_gaps",
+          "title": "Unsupported Claim Policy",
+          "type": "string"
+        }
+      },
+      "title": "KBPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pkbw.agent/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "role": {
+      "title": "Role",
+      "type": "string"
+    },
+    "input_artifacts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Input Artifacts",
+      "type": "array"
+    },
+    "output_artifact": {
+      "$ref": "#/$defs/AgentOutputArtifact"
+    },
+    "kb_policy": {
+      "$ref": "#/$defs/KBPolicy"
+    },
+    "tools": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tools",
+      "type": "array"
+    },
+    "prompt": {
+      "$ref": "#/$defs/AgentPromptRefs"
+    },
+    "quality_checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Checks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "role",
+    "output_artifact",
+    "kb_policy",
+    "prompt"
+  ],
+  "title": "AgentDefinition",
+  "type": "object"
+}

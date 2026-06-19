@@ -22,7 +22,9 @@ runtime:
     raw_allowed_steps:
       - opportunity_intake
       - evidence_inventory
-      - reusable_knowledge_extraction
+      - rfp_analysis
+      - requirement_matrix
+      - compliance_matrix
   artifact_store:
     path: .pkbw/runs
 
@@ -57,8 +59,8 @@ steps:
       - artifact_type: rfp_analysis
         required: true
     kb_policy:
-      layer: curated
-      allow_raw: false
+      layer: raw
+      allow_raw: true
       require_source_refs: true
     review_gate:
       id: rfp_analysis_review
@@ -75,8 +77,8 @@ steps:
       - artifact_type: requirement_matrix
         required: true
     kb_policy:
-      layer: curated
-      allow_raw: false
+      layer: raw
+      allow_raw: true
       require_source_refs: true
     review_gate:
       id: requirement_matrix_review
@@ -92,8 +94,8 @@ steps:
       - artifact_type: compliance_matrix
         required: true
     kb_policy:
-      layer: curated
-      allow_raw: false
+      layer: raw
+      allow_raw: true
       require_source_refs: true
     review_gate:
       id: compliance_matrix_review
@@ -215,10 +217,11 @@ steps:
       required_roles:
         - pursuit_sponsor
 
-  - id: delivery_handoff
+  - id: won_delivery_handoff
     agent: agents/delivery_handoff.agent.yaml
     depends_on:
       - submission_readiness
+    condition: outcome == 'won'
     outputs:
       - artifact_type: delivery_handoff_packet
         required: true
@@ -227,12 +230,26 @@ steps:
       allow_raw: false
       require_source_refs: true
 
-  - id: post_proposal_debrief
+  - id: loss_debrief
     agent: agents/debrief.agent.yaml
     depends_on:
-      - delivery_handoff
+      - submission_readiness
+    condition: outcome == 'lost'
     outputs:
       - artifact_type: post_proposal_debrief
+        required: true
+    kb_policy:
+      layer: curated
+      allow_raw: false
+      require_source_refs: true
+
+  - id: no_decision_archive
+    agent: agents/archive.agent.yaml
+    depends_on:
+      - submission_readiness
+    condition: outcome == 'no_decision'
+    outputs:
+      - artifact_type: pursuit_archive_note
         required: true
     kb_policy:
       layer: curated
@@ -242,17 +259,18 @@ steps:
   - id: reusable_knowledge_extraction
     agent: agents/kb_curation_candidate.agent.yaml
     depends_on:
-      - post_proposal_debrief
+      - won_delivery_handoff
+      - loss_debrief
+      - no_decision_archive
     outputs:
       - artifact_type: kb_curation_candidates
         required: true
     kb_policy:
-      layer: raw
-      allow_raw: true
+      layer: curated
+      allow_raw: false
       require_source_refs: true
     review_gate:
       id: curation_export_review
       gate_type: blocking
       required_roles:
         - knowledge_owner
-

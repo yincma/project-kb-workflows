@@ -15,9 +15,7 @@ runtime:
   kb:
     mode: auto
     default_layer: curated
-    raw_allowed_steps:
-      - identify_candidates
-      - validate_candidates
+    raw_allowed_steps: []
   artifact_store:
     path: .pkbw/runs
 
@@ -28,8 +26,8 @@ steps:
       - artifact_type: kb_curation_candidates
         required: true
     kb_policy:
-      layer: raw
-      allow_raw: true
+      layer: curated
+      allow_raw: false
       require_source_refs: true
 
   - id: validate_candidates
@@ -48,4 +46,3 @@ steps:
       gate_type: blocking
       required_roles:
         - knowledge_owner
-

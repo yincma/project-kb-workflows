@@ -71,22 +71,30 @@ examples/    Synthetic examples only.
 tests/       Future schema and contract validation tests.
 ```
 
-## MVP Scope
+## Executable MVP
 
-The MVP should provide one strong RFP pursuit vertical slice:
+This repository now includes a minimal executable MVP for Codex/Kiro-driven workflows.
+The `pkbw` CLI is intentionally thin: it validates contracts, prepares task packets, and writes deterministic mock artifacts for tests. It does not call LLM providers or generate production proposal content.
 
-- opportunity intake
-- evidence inventory
-- RFP analysis
-- requirement matrix
-- compliance matrix
-- bid / no-bid memo
-- win strategy
-- solution mapping
-- proposal outline
-- first proposal section draft
-- manual review gates
-- curation candidate proposal
+Implemented capabilities:
 
-No implementation code is included yet. This first version is an architecture and contract scaffold for review.
+- Pydantic domain models as the machine contract source.
+- Generated JSON Schema under `schemas/generated/`.
+- YAML, prompt, workflow, agent, artifact, and policy validation.
+- Codex/Kiro task packet generation under `.pkbw/runs/<run_id>/tasks/`.
+- Deterministic `--mock-run` artifacts under `.pkbw/runs/<run_id>/artifacts/`.
+- Markdown and CSV renderers for key artifacts.
+- Read-only Project KB adapter interfaces and filesystem/CLI implementations.
 
+Common commands:
+
+```bash
+uv sync --dev
+uv run pkbw workflows list
+uv run pkbw agents list
+uv run pkbw validate workflow workflows/pursuit/rfp_pursuit_mvp.yaml
+uv run pkbw run workflows/pursuit/rfp_pursuit_mvp.yaml \
+  --project-kb-root tests/fixtures/project_kb \
+  --opportunity examples/synthetic_rfp_pursuit/opportunity.yaml \
+  --dry-run
+```
