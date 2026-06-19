@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from project_kb_workflows.models import AdapterStatus, EvidenceRef
+from ..models import AdapterStatus, EvidenceRef
+from ._safety import ensure_within_root
 
 
 class FilesystemProjectKBAdapter:
@@ -32,11 +33,13 @@ class FilesystemProjectKBAdapter:
         raise NotImplementedError("filesystem adapter does not search Project KB indexes")
 
     def read(self, ref: EvidenceRef, *, max_chars: int = 4000) -> str:
-        path = self.project_kb_root / ref.source_path
+        path = ensure_within_root(
+            self.project_kb_root,
+            ref.source_path,
+            must_exist=True,
+        )
         if not path.is_file():
             raise FileNotFoundError(f"source_ref path not found: {ref.source_path}")
-        if not _is_safe_read_path(path, self.project_kb_root):
-            raise ValueError(f"source_ref escapes Project KB root: {ref.source_path}")
         return path.read_text(encoding="utf-8", errors="replace")[:max_chars]
 
     def list_sources(self, *, layer: str = "curated") -> list[str]:
@@ -52,18 +55,7 @@ class FilesystemProjectKBAdapter:
     def validate_refs(self, refs: list[EvidenceRef]) -> list[str]:
         errors: list[str] = []
         for ref in refs:
-            path = self.project_kb_root / ref.source_path
+            path = ensure_within_root(self.project_kb_root, ref.source_path)
             if not path.exists():
                 errors.append(f"missing source_ref path: {ref.source_path}")
-            elif not _is_safe_read_path(path, self.project_kb_root):
-                errors.append(f"source_ref escapes Project KB root: {ref.source_path}")
         return errors
-
-
-def _is_safe_read_path(path: Path, root: Path) -> bool:
-    try:
-        path.resolve().relative_to(root.resolve())
-    except ValueError:
-        return False
-    return True
-

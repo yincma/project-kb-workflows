@@ -64,11 +64,11 @@ It does not own:
 workflows/   Declarative workflow graphs.
 agents/      Role definitions for workflow agents.
 prompts/     Prompt templates referenced by agents.
-schemas/     YAML schemas and interface contracts.
+schemas/     Generated JSON Schemas from Pydantic domain models.
 docs/        Architecture and operating documentation for this repo.
 templates/   Human-facing artifact and export templates.
 examples/    Synthetic examples only.
-tests/       Future schema and contract validation tests.
+tests/       Current pytest coverage and synthetic Project KB fixtures.
 ```
 
 ## Executable MVP
@@ -85,6 +85,12 @@ Implemented capabilities:
 - Deterministic `--mock-run` artifacts under `.pkbw/runs/<run_id>/artifacts/`.
 - Markdown and CSV renderers for key artifacts.
 - Read-only Project KB adapter interfaces and filesystem/CLI implementations.
+
+Current MVP limitation:
+
+- Workflow-level conditional branches are not evaluated by `pkbw`. Outcome-specific
+  closeout work should be selected manually by Codex/Kiro or the operator before
+  writing the `post_submission_closeout_packet`.
 
 Common commands:
 

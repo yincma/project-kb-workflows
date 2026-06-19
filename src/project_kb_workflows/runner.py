@@ -6,7 +6,7 @@ import hashlib
 import re
 import shutil
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from .io import dump_yaml, load_prompt_file, load_yaml_file, repo_relative
 from .models import (
@@ -14,7 +14,6 @@ from .models import (
     Artifact,
     ArtifactCreator,
     ArtifactReview,
-    KBPolicy,
     TaskPacket,
     WorkflowDefinition,
     WorkflowRun,
@@ -39,7 +38,7 @@ def make_run_id(workflow: WorkflowDefinition, opportunity_path: Path) -> str:
             opportunity_id = opportunity_path.stem
     base = f"{opportunity_id}__{workflow.id}"
     slug = re.sub(r"[^a-zA-Z0-9]+", "_", base).strip("_").lower()
-    digest = hashlib.sha1(base.encode("utf-8")).hexdigest()[:8]
+    digest = hashlib.sha1(base.encode("utf-8"), usedforsecurity=False).hexdigest()[:8]
     return f"run_{slug}_{digest}"
 
 
@@ -80,8 +79,10 @@ def prepare_run(
     root: Path,
     project_kb_root: Path,
     opportunity_path: Path,
-    mode: str = "prepare",
+    mode: Literal["prepare", "mock-run"] = "prepare",
 ) -> WorkflowRun:
+    if mode not in {"prepare", "mock-run"}:
+        raise ValueError(f"unsupported run mode: {mode}")
     workflow = _validated_workflow(workflow_path, root)
     run_id = make_run_id(workflow, opportunity_path)
     run_dir = root / workflow.runtime.artifact_store.path / run_id
@@ -199,6 +200,7 @@ def _build_task_packet(
         run_id=run_id,
         workflow_id=workflow.id,
         step_id=step.id,
+        output_language=_output_language(workflow),
         agent_id=agent.id,
         agent_path=repo_relative(agent_path, root),
         prompt_paths=agent.prompt,
@@ -238,6 +240,7 @@ packet and does not call any LLM provider.
 - Agent ID: `{agent.id}`
 - Agent name: {agent.name}
 - Role: {agent.role}
+- Output language: {packet.output_language or "Not specified"}
 
 ## KB Policy
 
@@ -259,7 +262,7 @@ Every output artifact must include `source_refs`, `assumptions`,
 
 ## Review Gate
 
-{packet.review_gate.model_dump() if packet.review_gate else "None"}
+{_render_review_gate(packet)}
 
 ## Required Contracts
 
@@ -325,7 +328,8 @@ def _mock_artifact(
         source_refs=[],
         assumptions=[],
         evidence_gaps=[
-            "Mock-run does not query Project KB. Codex/Kiro must supply sourced evidence during real execution."
+            "Mock-run does not query Project KB. Codex/Kiro must supply sourced "
+            "evidence during real execution."
         ],
         content=content,
         review=ArtifactReview(
@@ -343,6 +347,25 @@ def _markdown_list(items: list[str]) -> str:
 
 
 def _safe_yaml(data: dict[str, Any]) -> str:
-    from .io import dump_yaml
-
     return dump_yaml(data)
+
+
+def _output_language(workflow: WorkflowDefinition) -> str | None:
+    spec = workflow.inputs.get("output_language")
+    if not spec:
+        return None
+    return str(spec.default) if spec.default is not None else None
+
+
+def _render_review_gate(packet: TaskPacket) -> str:
+    if packet.review_gate is None:
+        return "- None"
+    gate = packet.review_gate
+    roles = ", ".join(gate.required_roles) if gate.required_roles else "None"
+    return "\n".join(
+        [
+            f"- ID: `{gate.id}`",
+            f"- Type: `{gate.gate_type}`",
+            f"- Required roles: {roles}",
+        ]
+    )

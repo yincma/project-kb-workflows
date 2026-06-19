@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
-from project_kb_workflows.models import AdapterStatus, EvidenceRef
+from ..models import AdapterStatus, EvidenceRef
+from ._safety import ensure_within_root
 
 
 class CLIProjectKBAdapter:
@@ -51,12 +53,24 @@ class CLIProjectKBAdapter:
         )
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip() or "project-kb-query failed")
-        return [{"raw_json": result.stdout}]
+        try:
+            parsed = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("project-kb-query did not return valid JSON") from exc
+        if isinstance(parsed, list):
+            return parsed
+        if isinstance(parsed, dict):
+            return [parsed]
+        raise RuntimeError("project-kb-query JSON must be an object or list")
 
     def read(self, ref: EvidenceRef, *, max_chars: int = 4000) -> str:
-        path = self.project_kb_root / ref.source_path
+        path = ensure_within_root(
+            self.project_kb_root,
+            ref.source_path,
+            must_exist=True,
+        )
         if not path.is_file():
-            raise FileNotFoundError(ref.source_path)
+            raise FileNotFoundError(f"source_ref path not found: {ref.source_path}")
         return path.read_text(encoding="utf-8", errors="replace")[:max_chars]
 
     def list_sources(self, *, layer: str = "curated") -> list[str]:
@@ -70,11 +84,12 @@ class CLIProjectKBAdapter:
         )
 
     def validate_refs(self, refs: list[EvidenceRef]) -> list[str]:
-        return [
-            f"missing source_ref path: {ref.source_path}"
-            for ref in refs
-            if not (self.project_kb_root / ref.source_path).exists()
-        ]
+        errors: list[str] = []
+        for ref in refs:
+            path = ensure_within_root(self.project_kb_root, ref.source_path)
+            if not path.exists():
+                errors.append(f"missing source_ref path: {ref.source_path}")
+        return errors
 
     def _run(self, args: list[str]) -> subprocess.CompletedProcess[str]:
         if any(not isinstance(arg, str) or not arg for arg in args):
@@ -88,4 +103,3 @@ class CLIProjectKBAdapter:
             timeout=self.timeout_seconds,
             check=False,
         )
-

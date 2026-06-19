@@ -2,6 +2,9 @@
 
 `project-kb-workflows` is a local-first workflow layer for proposal and consulting pursuit work. It coordinates agents, review gates, typed artifacts, and Project KB access policies without owning the knowledge base itself.
 
+Pydantic domain models are the only machine-contract source of truth. JSON
+Schema files under `schemas/generated/` are generated from those models.
+
 ## System Context
 
 ```text
@@ -57,6 +60,13 @@ Opportunity input
   -> Project KB docs, staged only by explicit export
 ```
 
+## Condition Support
+
+The MVP does not implement conditional branch evaluation. Workflow definitions
+must not declare runtime `condition` expressions. Outcome-specific pursuit
+closeout is represented by a single closeout step whose artifact records the
+human-selected outcome.
+
 ## Knowledge Access Policy
 
 Curated Project KB docs are the default source for proposal and consulting agents. Raw evidence is available only to steps that declare `allow_raw: true`, normally intake and curation. The workflow layer must preserve source references and must not treat retrieval ranking as factual proof.
@@ -71,4 +81,3 @@ draft -> needs_review -> in_review -> reviewed -> approved
 ```
 
 AI-generated artifacts default to `needs_review`. Review gates record explicit decisions and reviewer identity.
-

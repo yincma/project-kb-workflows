@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-
 
 SchemaVersion = Literal[
     "pkbw.workflow/v1",
@@ -74,12 +73,11 @@ class ReviewGateRef(StrictModel):
     gate_type: Literal["advisory", "blocking", "final_approval"] = "advisory"
     required_roles: list[str] = Field(default_factory=list)
 
-    @field_validator("required_roles")
-    @classmethod
-    def roles_required_for_blocking(cls, value: list[str]) -> list[str]:
-        if not value:
-            raise ValueError("review gates require at least one role")
-        return value
+    @model_validator(mode="after")
+    def require_roles_for_blocking_gates(self) -> ReviewGateRef:
+        if self.gate_type in {"blocking", "final_approval"} and not self.required_roles:
+            raise ValueError("blocking and final_approval review gates require roles")
+        return self
 
 
 class WorkflowStep(StrictModel):
@@ -90,7 +88,6 @@ class WorkflowStep(StrictModel):
     outputs: list[ArtifactOutput]
     kb_policy: KBPolicy = Field(default_factory=KBPolicy)
     review_gate: ReviewGateRef | None = None
-    condition: str | None = None
 
     @field_validator("outputs")
     @classmethod
@@ -125,7 +122,7 @@ class WorkflowDefinition(StrictModel):
     steps: list[WorkflowStep]
 
     @model_validator(mode="after")
-    def validate_graph(self) -> "WorkflowDefinition":
+    def validate_graph(self) -> WorkflowDefinition:
         seen: set[str] = set()
         for step in self.steps:
             if step.id in seen:
@@ -240,7 +237,7 @@ class Artifact(StrictModel):
     review: ArtifactReview = Field(default_factory=ArtifactReview)
 
     @model_validator(mode="after")
-    def validate_ai_status(self) -> "Artifact":
+    def validate_ai_status(self) -> Artifact:
         if self.created_by.type == "ai_agent" and self.status == "approved":
             raise ValueError("AI-generated artifacts cannot be approved")
         if "source_refs" not in self.model_fields_set:
@@ -264,12 +261,19 @@ class ReviewGate(StrictModel):
     created_at: str
     decided_at: str | None = None
 
+    @model_validator(mode="after")
+    def require_roles_for_blocking_gates(self) -> ReviewGate:
+        if self.gate_type in {"blocking", "final_approval"} and not self.required_roles:
+            raise ValueError("blocking and final_approval review gates require roles")
+        return self
+
 
 class TaskPacket(StrictModel):
     schema_version: Literal["pkbw.task_packet/v1"] = "pkbw.task_packet/v1"
     run_id: str
     workflow_id: str
     step_id: str
+    output_language: str | None = None
     agent_id: str
     agent_path: str
     prompt_paths: AgentPromptRefs
@@ -290,7 +294,7 @@ class WorkflowRun(StrictModel):
     project_kb_root: str
     mode: Literal["prepare", "mock-run"]
     created_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
         .replace(microsecond=0)
         .isoformat()
     )
@@ -309,4 +313,3 @@ class AdapterStatus(StrictModel):
 
 def normalize_path(value: str | Path) -> str:
     return Path(value).as_posix()
-

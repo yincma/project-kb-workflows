@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from project_kb_workflows.models import AdapterStatus, EvidenceRef
+from ..models import AdapterStatus, EvidenceRef
 
 
 class ProjectKBAdapter(Protocol):
@@ -22,4 +22,3 @@ class ProjectKBAdapter(Protocol):
 
     def validate_refs(self, refs: list[EvidenceRef]) -> list[str]:
         ...
-

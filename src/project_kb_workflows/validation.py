@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable
 
 from pydantic import ValidationError
 
@@ -20,14 +20,19 @@ class ValidationReport:
     warnings: list[str] = field(default_factory=list)
 
     def add_error(self, message: str) -> None:
+        if message in self.errors:
+            return
         self.ok = False
         self.errors.append(message)
 
-    def extend(self, other: "ValidationReport") -> None:
+    def extend(self, other: ValidationReport) -> None:
         if not other.ok:
             self.ok = False
-        self.errors.extend(other.errors)
-        self.warnings.extend(other.warnings)
+        for error in other.errors:
+            self.add_error(error)
+        for warning in other.warnings:
+            if warning not in self.warnings:
+                self.warnings.append(warning)
 
     def raise_if_failed(self) -> None:
         if not self.ok:

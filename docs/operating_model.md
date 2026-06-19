@@ -23,6 +23,12 @@ Review gates are explicit workflow objects. They should be used for:
 - final submission readiness
 - reusable knowledge extraction approval
 
+## Conditional Branches
+
+The MVP does not evaluate workflow conditions. Full pursuit closeout uses a
+single `post_submission_closeout` step. A human or Codex/Kiro operator must
+select the actual outcome before writing the closeout artifact.
+
 ## Source Discipline
 
 Every factual claim needs structured source references. If the evidence is missing, weak, contradictory, or inferred, the statement belongs under `assumptions` or `evidence_gaps`.
@@ -30,4 +36,3 @@ Every factual claim needs structured source references. If the evidence is missi
 ## Project KB Write Safety
 
 The workflow layer may produce curation candidates, but it does not silently publish them into Project KB. Export should default to dry run, show target paths, and refuse to overwrite reviewed notes unless the user explicitly approves a specific overwrite.
-

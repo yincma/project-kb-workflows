@@ -4,7 +4,6 @@ from typer.testing import CliRunner
 
 from project_kb_workflows.cli import app
 
-
 runner = CliRunner()
 
 
@@ -53,3 +52,22 @@ def test_cli_dry_run(repo_root, project_kb_fixture, monkeypatch):
     assert result.exit_code == 0
     assert "workflow_id: pursuit.rfp.mvp" in result.output
 
+
+def test_cli_validate_package_supports_root_from_other_directory(
+    tmp_path,
+    repo_root,
+    monkeypatch,
+):
+    monkeypatch.chdir(tmp_path)
+    result = runner.invoke(
+        app,
+        [
+            "validate",
+            "package",
+            "--root",
+            repo_root.as_posix(),
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "OK" in result.output

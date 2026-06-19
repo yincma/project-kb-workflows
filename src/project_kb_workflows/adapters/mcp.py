@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from project_kb_workflows.models import AdapterStatus, EvidenceRef
+from ..models import AdapterStatus, EvidenceRef
 
 
 class MCPProjectKBAdapter:
@@ -34,4 +34,3 @@ class MCPProjectKBAdapter:
 
     def validate_refs(self, refs: list[EvidenceRef]) -> list[str]:
         raise NotImplementedError("MCP adapter is a placeholder in the MVP")
-
