@@ -14,7 +14,6 @@ from .models import (
     Artifact,
     ArtifactCreator,
     ArtifactReview,
-    KBPolicy,
     TaskPacket,
     WorkflowDefinition,
     WorkflowRun,
@@ -329,7 +328,8 @@ def _mock_artifact(
         source_refs=[],
         assumptions=[],
         evidence_gaps=[
-            "Mock-run does not query Project KB. Codex/Kiro must supply sourced evidence during real execution."
+            "Mock-run does not query Project KB. Codex/Kiro must supply sourced "
+            "evidence during real execution."
         ],
         content=content,
         review=ArtifactReview(

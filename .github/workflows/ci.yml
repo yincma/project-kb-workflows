@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync dependencies
+        run: uv sync --dev
+
+      - name: Run tests
+        run: uv run pytest
+
+      - name: Validate package
+        run: uv run pkbw validate package
+
+      - name: Run mock evals
+        run: uv run pkbw eval mock
+
+      - name: Check generated schemas
+        run: |
+          uv run pkbw schemas generate
+          git diff --exit-code -- schemas/generated
+
+      - name: Lint
+        run: uv run ruff check .

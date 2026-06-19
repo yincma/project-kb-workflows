@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-
 
 SchemaVersion = Literal[
     "pkbw.workflow/v1",
@@ -75,7 +74,7 @@ class ReviewGateRef(StrictModel):
     required_roles: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def require_roles_for_blocking_gates(self) -> "ReviewGateRef":
+    def require_roles_for_blocking_gates(self) -> ReviewGateRef:
         if self.gate_type in {"blocking", "final_approval"} and not self.required_roles:
             raise ValueError("blocking and final_approval review gates require roles")
         return self
@@ -123,7 +122,7 @@ class WorkflowDefinition(StrictModel):
     steps: list[WorkflowStep]
 
     @model_validator(mode="after")
-    def validate_graph(self) -> "WorkflowDefinition":
+    def validate_graph(self) -> WorkflowDefinition:
         seen: set[str] = set()
         for step in self.steps:
             if step.id in seen:
@@ -238,7 +237,7 @@ class Artifact(StrictModel):
     review: ArtifactReview = Field(default_factory=ArtifactReview)
 
     @model_validator(mode="after")
-    def validate_ai_status(self) -> "Artifact":
+    def validate_ai_status(self) -> Artifact:
         if self.created_by.type == "ai_agent" and self.status == "approved":
             raise ValueError("AI-generated artifacts cannot be approved")
         if "source_refs" not in self.model_fields_set:
@@ -263,7 +262,7 @@ class ReviewGate(StrictModel):
     decided_at: str | None = None
 
     @model_validator(mode="after")
-    def require_roles_for_blocking_gates(self) -> "ReviewGate":
+    def require_roles_for_blocking_gates(self) -> ReviewGate:
         if self.gate_type in {"blocking", "final_approval"} and not self.required_roles:
             raise ValueError("blocking and final_approval review gates require roles")
         return self
@@ -295,7 +294,7 @@ class WorkflowRun(StrictModel):
     project_kb_root: str
     mode: Literal["prepare", "mock-run"]
     created_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
         .replace(microsecond=0)
         .isoformat()
     )

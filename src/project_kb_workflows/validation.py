@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable
 
 from pydantic import ValidationError
 
@@ -25,7 +25,7 @@ class ValidationReport:
         self.ok = False
         self.errors.append(message)
 
-    def extend(self, other: "ValidationReport") -> None:
+    def extend(self, other: ValidationReport) -> None:
         if not other.ok:
             self.ok = False
         for error in other.errors:

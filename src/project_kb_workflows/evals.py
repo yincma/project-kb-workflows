@@ -7,7 +7,6 @@ from pathlib import Path
 from .io import load_prompt_file, load_yaml_file
 from .validation import ValidationReport, validate_workflow
 
-
 REQUIRED_PROMPT_TERMS = [
     "source_refs",
     "assumptions",

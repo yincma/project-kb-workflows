@@ -4,7 +4,6 @@ from typer.testing import CliRunner
 
 from project_kb_workflows.cli import app
 
-
 runner = CliRunner()
 
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Type
 
 from pydantic import BaseModel
 
@@ -18,8 +17,7 @@ from .models import (
     WorkflowRun,
 )
 
-
-SCHEMA_MODELS: dict[str, Type[BaseModel]] = {
+SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "workflow.schema.json": WorkflowDefinition,
     "agent.schema.json": AgentDefinition,
     "prompt.schema.json": PromptDefinition,

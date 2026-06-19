@@ -68,7 +68,7 @@ schemas/     Generated JSON Schemas from Pydantic domain models.
 docs/        Architecture and operating documentation for this repo.
 templates/   Human-facing artifact and export templates.
 examples/    Synthetic examples only.
-tests/       Future schema and contract validation tests.
+tests/       Current pytest coverage and synthetic Project KB fixtures.
 ```
 
 ## Executable MVP
