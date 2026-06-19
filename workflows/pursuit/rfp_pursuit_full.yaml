@@ -217,39 +217,12 @@ steps:
       required_roles:
         - pursuit_sponsor
 
-  - id: won_delivery_handoff
-    agent: agents/delivery_handoff.agent.yaml
+  - id: post_submission_closeout
+    agent: agents/post_submission_closeout.agent.yaml
     depends_on:
       - submission_readiness
-    condition: outcome == 'won'
     outputs:
-      - artifact_type: delivery_handoff_packet
-        required: true
-    kb_policy:
-      layer: curated
-      allow_raw: false
-      require_source_refs: true
-
-  - id: loss_debrief
-    agent: agents/debrief.agent.yaml
-    depends_on:
-      - submission_readiness
-    condition: outcome == 'lost'
-    outputs:
-      - artifact_type: post_proposal_debrief
-        required: true
-    kb_policy:
-      layer: curated
-      allow_raw: false
-      require_source_refs: true
-
-  - id: no_decision_archive
-    agent: agents/archive.agent.yaml
-    depends_on:
-      - submission_readiness
-    condition: outcome == 'no_decision'
-    outputs:
-      - artifact_type: pursuit_archive_note
+      - artifact_type: post_submission_closeout_packet
         required: true
     kb_policy:
       layer: curated
@@ -259,9 +232,7 @@ steps:
   - id: reusable_knowledge_extraction
     agent: agents/kb_curation_candidate.agent.yaml
     depends_on:
-      - won_delivery_handoff
-      - loss_debrief
-      - no_decision_archive
+      - post_submission_closeout
     outputs:
       - artifact_type: kb_curation_candidates
         required: true

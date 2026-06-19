@@ -251,18 +251,6 @@
             }
           ],
           "default": null
-        },
-        "condition": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Condition"
         }
       },
       "required": [

@@ -90,7 +90,6 @@ class WorkflowStep(StrictModel):
     outputs: list[ArtifactOutput]
     kb_policy: KBPolicy = Field(default_factory=KBPolicy)
     review_gate: ReviewGateRef | None = None
-    condition: str | None = None
 
     @field_validator("outputs")
     @classmethod
@@ -309,4 +308,3 @@ class AdapterStatus(StrictModel):
 
 def normalize_path(value: str | Path) -> str:
     return Path(value).as_posix()
-

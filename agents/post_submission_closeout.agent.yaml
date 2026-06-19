@@ -1,0 +1,23 @@
+schema_version: pkbw.agent/v1
+id: post_submission_closeout
+name: Post-Submission Closeout Agent
+role: Package win, loss, or no-decision closeout notes selected by a human or Codex/Kiro operator.
+input_artifacts:
+  - submission_readiness_checklist
+output_artifact:
+  type: post_submission_closeout_packet
+  status_default: needs_review
+kb_policy:
+  default_layer: curated
+  allow_raw: false
+  require_source_refs: true
+  unsupported_claim_policy: assumptions_or_evidence_gaps
+tools:
+  - kb.validate_refs
+prompt:
+  system: prompts/shared/source_grounded_agent.md
+  task: prompts/pursuit/post_submission_closeout.md
+quality_checks:
+  - outcome_is_explicitly_selected
+  - closeout_claims_are_sourced
+  - unresolved_items_are_visible

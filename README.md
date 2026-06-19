@@ -86,6 +86,12 @@ Implemented capabilities:
 - Markdown and CSV renderers for key artifacts.
 - Read-only Project KB adapter interfaces and filesystem/CLI implementations.
 
+Current MVP limitation:
+
+- Workflow-level conditional branches are not evaluated by `pkbw`. Outcome-specific
+  closeout work should be selected manually by Codex/Kiro or the operator before
+  writing the `post_submission_closeout_packet`.
+
 Common commands:
 
 ```bash
