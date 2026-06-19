@@ -2,6 +2,9 @@
 
 Adapters isolate workflow logic from Project KB implementation details.
 
+The adapter contract is represented by Python types and tests in the runtime
+package. Historical handwritten schema files are intentionally not maintained.
+
 ## Adapter Selection
 
 `auto` mode should prefer:
@@ -33,4 +36,3 @@ export_curation(candidates, destination, require_confirmation) -> ExportResult
 - Do not write raw evidence.
 - Do not overwrite reviewed curated knowledge silently.
 - Return structured errors when source refs cannot be validated.
-

@@ -2,6 +2,9 @@
 
 `project-kb-workflows` is a local-first workflow layer for proposal and consulting pursuit work. It coordinates agents, review gates, typed artifacts, and Project KB access policies without owning the knowledge base itself.
 
+Pydantic domain models are the only machine-contract source of truth. JSON
+Schema files under `schemas/generated/` are generated from those models.
+
 ## System Context
 
 ```text

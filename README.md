@@ -64,7 +64,7 @@ It does not own:
 workflows/   Declarative workflow graphs.
 agents/      Role definitions for workflow agents.
 prompts/     Prompt templates referenced by agents.
-schemas/     YAML schemas and interface contracts.
+schemas/     Generated JSON Schemas from Pydantic domain models.
 docs/        Architecture and operating documentation for this repo.
 templates/   Human-facing artifact and export templates.
 examples/    Synthetic examples only.
