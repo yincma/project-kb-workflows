@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -52,7 +53,15 @@ class CLIProjectKBAdapter:
         )
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip() or "project-kb-query failed")
-        return [{"raw_json": result.stdout}]
+        try:
+            parsed = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("project-kb-query did not return valid JSON") from exc
+        if isinstance(parsed, list):
+            return parsed
+        if isinstance(parsed, dict):
+            return [parsed]
+        raise RuntimeError("project-kb-query JSON must be an object or list")
 
     def read(self, ref: EvidenceRef, *, max_chars: int = 4000) -> str:
         path = ensure_within_root(

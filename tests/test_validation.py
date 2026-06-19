@@ -22,6 +22,19 @@ def test_mvp_workflow_validates(repo_root):
     assert report.ok, report.errors
 
 
+@pytest.mark.parametrize(
+    "workflow_path",
+    [
+        "workflows/pursuit/rfp_pursuit_full.yaml",
+        "workflows/curation/reusable_knowledge_extraction.yaml",
+    ],
+)
+def test_additional_workflows_validate(repo_root, workflow_path):
+    report = validate_workflow(repo_root / workflow_path, repo_root)
+
+    assert report.ok, report.errors
+
+
 def test_raw_policy_rejects_unapproved_raw_step(tmp_path: Path, repo_root):
     source = load_yaml_file(repo_root / "workflows" / "pursuit" / "rfp_pursuit_mvp.yaml")
     source["steps"][5]["kb_policy"]["layer"] = "raw"

@@ -20,11 +20,7 @@ CURATED_DEFAULT_STEPS: frozenset[str] = frozenset(
         "first_section_draft",
         "review_orchestration",
         "submission_readiness",
-        "delivery_handoff",
-        "post_proposal_debrief",
-        "won_delivery_handoff",
-        "loss_debrief",
-        "no_decision_archive",
+        "post_submission_closeout",
         "reusable_knowledge_extraction",
     }
 )
@@ -35,4 +31,3 @@ MATRIX_ARTIFACT_TYPES: frozenset[str] = frozenset(
         "compliance_matrix",
     }
 )
-

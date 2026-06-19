@@ -274,6 +274,7 @@ class TaskPacket(StrictModel):
     run_id: str
     workflow_id: str
     step_id: str
+    output_language: str | None = None
     agent_id: str
     agent_path: str
     prompt_paths: AgentPromptRefs

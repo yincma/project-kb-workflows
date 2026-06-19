@@ -125,6 +125,18 @@
       "title": "Step Id",
       "type": "string"
     },
+    "output_language": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Language"
+    },
     "agent_id": {
       "title": "Agent Id",
       "type": "string"

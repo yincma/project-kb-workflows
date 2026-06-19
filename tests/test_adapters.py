@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -69,3 +70,36 @@ def test_adapters_raise_file_not_found_on_read(adapter_factory, project_kb_fixtu
 
     with pytest.raises(FileNotFoundError):
         adapter.read(ref)
+
+
+def test_cli_adapter_search_parses_json(project_kb_fixture, monkeypatch):
+    adapter = CLIProjectKBAdapter(project_kb_fixture)
+
+    def fake_run(args):
+        return subprocess.CompletedProcess(
+            args=args,
+            returncode=0,
+            stdout='[{"title": "Result"}]',
+            stderr="",
+        )
+
+    monkeypatch.setattr(adapter, "_run", fake_run)
+
+    assert adapter.search("query") == [{"title": "Result"}]
+
+
+def test_cli_adapter_search_rejects_invalid_json(project_kb_fixture, monkeypatch):
+    adapter = CLIProjectKBAdapter(project_kb_fixture)
+
+    def fake_run(args):
+        return subprocess.CompletedProcess(
+            args=args,
+            returncode=0,
+            stdout="not json",
+            stderr="",
+        )
+
+    monkeypatch.setattr(adapter, "_run", fake_run)
+
+    with pytest.raises(RuntimeError, match="valid JSON"):
+        adapter.search("query")
